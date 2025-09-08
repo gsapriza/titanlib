@@ -2,12 +2,14 @@
 #include <cmath>
 #include <math.h>
 #include <assert.h>
+#ifdef __linux__
 #include <execinfo.h>
 #include <signal.h>
+#endif
 #include <iomanip>
 #include <cstdio>
 #include <exception>
-#include <sys/time.h>
+#include <chrono>
 #include <boost/numeric/ublas/vector.hpp>
 #include <boost/numeric/ublas/vector_proxy.hpp>
 #include <boost/numeric/ublas/triangular.hpp>
@@ -15,8 +17,14 @@
 #include <boost/numeric/ublas/io.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 #ifdef DEBUG
+#ifdef __linux__
 extern "C" void __gcov_flush();
+#endif
 #endif
 
 using namespace titanlib;
@@ -55,11 +63,9 @@ int titanlib::get_omp_threads() {
     return 0;
 }
 double titanlib::clock() {
-    timeval t;
-    gettimeofday(&t, NULL);
-    double sec = (t.tv_sec);
-    double msec= (t.tv_usec);
-    return sec + msec/1e6;
+    auto now = std::chrono::high_resolution_clock::now();
+    auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+    return nanoseconds / 1e9;
 }
 
 bool titanlib::convert_coordinates(const vec& lats, const vec& lons, vec& x_coords, vec& y_coords, vec& z_coords) {
